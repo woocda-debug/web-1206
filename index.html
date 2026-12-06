@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026년 연말정산 미리보기 | 인터랙티브 가이드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">2026</span>
+        <span class="brand-text">연말정산 미리보기</span>
+      </a>
+      <nav class="main-nav" aria-label="주요 섹션">
+        <a href="#overview">서비스 개요</a>
+        <a href="#steps">이용 순서</a>
+        <a href="#changes">주요 공제 변경</a>
+        <a href="#card-limit">카드 공제 한도</a>
+        <a href="#investment">신설 투자저축</a>
+        <a href="#checklist">연말 점검</a>
+        <a href="#media">영상·자료</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
+        요약 PDF 다운로드
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">국세청 카드뉴스 기반 요약 자료 | 2026.10.23 발표</div>
+          <h1>2026년 연말정산 미리보기</h1>
+          <p class="hero-desc">
+            2026년 예상 소득과 지출로 2027년 1월 정산 시 환급 또는 추가 납부 예상액,
+            카드 공제 효과, 절세 정보를 한눈에 확인하세요.
+          </p>
+          <div class="hero-meta">
+            <div class="meta-pill">
+              <span class="meta-label">이용 기간</span>
+              <strong>2026.10.28 ~ 12.18</strong>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">이용 경로</span>
+              <strong>홈택스 &gt; 장려금·연말정산·기부금 &gt; 편리한 연말정산 &gt; 연말정산 미리보기</strong>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              요약 PDF 다운로드
+            </a>
+            <a class="btn btn-secondary" href="#media">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 5v14l11-7-11-7z" fill="currentColor"/>
+              </svg>
+              모션그래픽 영상 보기
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-card" aria-label="핵심 요약 카드">
+          <div class="hero-card-header">
+            <span class="status-dot"></span>
+            <span>바로 확인하는 4가지 핵심</span>
+          </div>
+          <ul class="quick-list">
+            <li>
+              <span class="quick-num">01</span>
+              <div>
+                <strong>4단계 이용 순서</strong>
+                <p>지급명세서 불러오기부터 3년간 추이 확인까지</p>
+              </div>
+            </li>
+            <li>
+              <span class="quick-num">02</span>
+              <div>
+                <strong>주요 공제 변경 사항</strong>
+                <p>교육비·고향사랑기부금·월세 공제 기준 변경</p>
+              </div>
+            </li>
+            <li>
+              <span class="quick-num">03</span>
+              <div>
+                <strong>카드 소득공제 한도 조회</strong>
+                <p>총급여 및 자녀 수별 기본 한도와 추가 한도</p>
+              </div>
+            </li>
+            <li>
+              <span class="quick-num">04</span>
+              <div>
+                <strong>신설 투자저축 소득공제</strong>
+                <p>국민참여형 국민성장집합투자증권저축 계산기</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Service Overview & 2. Usage Steps -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">1. 서비스 개요 &amp; 2. 이용 순서</span>
+          <h2>미리보기 이용 흐름 따라가기</h2>
+          <p>홈택스 경로를 확인하고, 4단계 버튼을 눌러 각 단계별 할 일을 살펴보세요.</p>
+        </div>
+
+        <div class="path-banner">
+          <span class="path-label">홈택스 접속 경로</span>
+          <div class="path-crumbs" role="list">
+            <span class="crumb" role="listitem">홈택스</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb" role="listitem">장려금·연말정산·기부금</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb" role="listitem">편리한 연말정산</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb active" role="listitem">연말정산 미리보기</span>
+          </div>
+        </div>
+
+        <div id="steps" class="stepper-card">
+          <div class="stepper-tabs" role="tablist" aria-label="연말정산 미리보기 이용 순서">
+            <button class="step-tab active" role="tab" aria-selected="true" data-step="0">
+              <span class="step-index">STEP 1</span>
+              <span class="step-title">소득·기납부세액 입력</span>
+            </button>
+            <button class="step-tab" role="tab" aria-selected="false" data-step="1">
+              <span class="step-index">STEP 2</span>
+              <span class="step-title">카드 실적·예상 소비</span>
+            </button>
+            <button class="step-tab" role="tab" aria-selected="false" data-step="2">
+              <span class="step-index">STEP 3</span>
+              <span class="step-title">예상 공제액 수정</span>
+            </button>
+            <button class="step-tab" role="tab" aria-selected="false" data-step="3">
+              <span class="step-index">STEP 4</span>
+              <span class="step-title">예상세액·3년 추이 확인</span>
+            </button>
+          </div>
+
+          <div class="stepper-panel" id="step-panel" role="tabpanel">
+            <div class="step-badge" id="step-badge">1단계</div>
+            <h3 id="step-heading">전년도 지급명세서 불러오기 및 예상 총급여·기납부세액 입력</h3>
+            <p id="step-description">전년도 지급명세서를 불러와 예상 총급여와 기납부세액을 입력한다.</p>
+            <div class="step-controls">
+              <button type="button" class="btn btn-outline" id="prev-step" disabled>이전 단계</button>
+              <div class="step-progress-text" id="step-progress-text">1 / 4</div>
+              <button type="button" class="btn btn-primary" id="next-step">다음 단계</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Major Deduction Changes -->
+    <section id="changes" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">3. 주요 공제 변경 사항</span>
+          <h2>달라지는 주요 공제 항목</h2>
+          <p>항목을 선택해 교육비, 고향사랑기부금, 월세 공제 변경 내용을 확인하세요.</p>
+        </div>
+
+        <div class="filter-pills" role="tablist" aria-label="공제 변경 항목 필터">
+          <button class="pill-btn active" role="tab" aria-selected="true" data-change="all">전체 보기</button>
+          <button class="pill-btn" role="tab" aria-selected="false" data-change="education">교육비</button>
+          <button class="pill-btn" role="tab" aria-selected="false" data-change="donation">고향사랑기부금</button>
+          <button class="pill-btn" role="tab" aria-selected="false" data-change="rent">월세</button>
+        </div>
+
+        <div class="changes-grid" id="changes-grid">
+          <article class="info-card" data-category="education">
+            <div class="card-icon icon-blue">교육</div>
+            <h3>교육비</h3>
+            <ul class="bullet-list">
+              <li><strong>직계비속 소득요건 폐지</strong></li>
+              <li><strong>9세 미만 또는 초2 이하</strong> 아동의 예능학원·체육시설 수강료 포함</li>
+            </ul>
+          </article>
+
+          <article class="info-card" data-category="donation">
+            <div class="card-icon icon-teal">기부</div>
+            <h3>고향사랑기부금</h3>
+            <ul class="bullet-list">
+              <li><strong>10만 원 초과 ~ 20만 원 이하</strong> 구간: <strong>40%</strong></li>
+              <li><strong>20만 원 초과분</strong>: <strong>15%</strong></li>
+              <li>특정 재난지역 기부는 요건 충족 시 <strong>30%</strong></li>
+            </ul>
+          </article>
+
+          <article class="info-card" data-category="rent">
+            <div class="card-icon icon-amber">주거</div>
+            <h3>월세</h3>
+            <ul class="bullet-list">
+              <li>일정 요건의 <strong>맞벌이 부부</strong>로 적용 확대</li>
+              <li><strong>3자녀 이상 가구</strong>의 주택 면적 기준 완화</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-2. Interactive Card Income Deduction Limit -->
+    <section id="card-limit" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">3. 카드 소득공제 한도</span>
+          <h2>내 조건으로 카드 소득공제 한도 확인하기</h2>
+          <p>총급여 구간과 자녀 수를 선택하면 원문 표 기준의 기본 한도와 추가 한도를 바로 확인할 수 있습니다.</p>
+        </div>
+
+        <div class="interactive-grid">
+          <div class="control-card">
+            <div class="control-group">
+              <label class="control-label">총급여 구간</label>
+              <div class="segmented" role="radiogroup" aria-label="총급여 구간">
+                <button type="button" class="seg-btn active" data-salary="under70">7천만 원 이하</button>
+                <button type="button" class="seg-btn" data-salary="over70">7천만 원 초과</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">자녀 수</label>
+              <div class="segmented segmented-3" role="radiogroup" aria-label="자녀 수">
+                <button type="button" class="seg-btn active" data-children="0">자녀 없음</button>
+                <button type="button" class="seg-btn" data-children="1">1명</button>
+                <button type="button" class="seg-btn" data-children="2">2명 이상</button>
+              </div>
+            </div>
+
+            <p class="helper-note">
+              ※ 추가 한도는 전통시장·대중교통 등 특정 사용분에 적용됩니다.
+            </p>
+          </div>
+
+          <div class="result-card">
+            <div class="result-row">
+              <div class="result-box">
+                <span class="result-label">기본 공제 한도</span>
+                <div class="result-value"><span id="card-base-limit">300</span> <small>만 원</small></div>
+              </div>
+              <div class="result-box accent">
+                <span class="result-label">추가 한도 (전통시장·대중교통 등)</span>
+                <div class="result-value"><span id="card-extra-limit">300</span> <small>만 원</small></div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" aria-label="카드 소득공제 한도 표 (단위: 만 원)">
+                <thead>
+                  <tr>
+                    <th>총급여</th>
+                    <th>자녀 없음</th>
+                    <th>1명</th>
+                    <th>2명 이상</th>
+                    <th>추가 한도</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-row-salary="under70">
+                    <td>7천만 원 이하</td>
+                    <td data-cell="under70-0">300</td>
+                    <td data-cell="under70-1">350</td>
+                    <td data-cell="under70-2">400</td>
+                    <td data-cell="under70-extra">300</td>
+                  </tr>
+                  <tr data-row-salary="over70">
+                    <td>7천만 원 초과</td>
+                    <td data-cell="over70-0">250</td>
+                    <td data-cell="over70-1">275</td>
+                    <td data-cell="over70-2">300</td>
+                    <td data-cell="over70-extra">200</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. New Investment Savings Deduction -->
+    <section id="investment" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">4. 신설 투자저축 소득공제</span>
+          <h2>국민참여형 국민성장집합투자증권저축 계산기</h2>
+          <p>전용저축을 통해 3년 이상 투자하는 경우 적용 가능하며, 3년 전 양도·환매 시 추징됩니다.</p>
+        </div>
+
+        <div class="interactive-grid">
+          <div class="control-card">
+            <div class="badge-notice">원문 표 기준: 총급여 7천만 원 초과, 1인당 투자액별 공제액 (단위: 만 원)</div>
+
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="invest-input" class="control-label">투자액 입력 (만 원)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="invest-input" min="0" max="10000" step="100" value="4000" aria-label="투자액 만 원 단위 입력" />
+                  <span>만 원</span>
+                </div>
+              </div>
+              <input type="range" id="invest-slider" min="0" max="10000" step="100" value="4000" aria-label="투자액 슬라이더" />
+              <div class="range-marks">
+                <span>0</span>
+                <span>3,000</span>
+                <span>5,000</span>
+                <span>7,000</span>
+                <span>10,000만 원</span>
+              </div>
+            </div>
+
+            <div class="preset-buttons" aria-label="예시 투자액 빠른 선택">
+              <button type="button" class="preset-btn" data-amount="2000">2,000만 원</button>
+              <button type="button" class="preset-btn" data-amount="3000">3,000만 원</button>
+              <button type="button" class="preset-btn" data-amount="5000">5,000만 원</button>
+              <button type="button" class="preset-btn" data-amount="7000">7,000만 원</button>
+              <button type="button" class="preset-btn" data-amount="8000">8,000만 원</button>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <div class="invest-result-top">
+              <div>
+                <span class="result-label">예상 소득공제액</span>
+                <div class="result-value big"><span id="invest-deduction">1,400</span> <small>만 원</small></div>
+              </div>
+              <div class="formula-pill" id="invest-formula-badge">1,200 + 3,000 초과분 × 20%</div>
+            </div>
+
+            <p class="formula-detail" id="invest-formula-detail">
+              3,000만 원 초과 ~ 5,000만 원 이하 구간 적용: 1,200 + (4,000 - 3,000) × 20% = 1,400만 원
+            </p>
+
+            <div class="table-wrap">
+              <table class="data-table" aria-label="투자액별 공제액 표 (단위: 만 원)">
+                <thead>
+                  <tr>
+                    <th>투자액 (만 원)</th>
+                    <th>공제액 계산 기준</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-tier="tier1">
+                    <td>3,000 이하</td>
+                    <td>투자액 × 40%</td>
+                  </tr>
+                  <tr data-tier="tier2">
+                    <td>3,000 초과 ~ 5,000 이하</td>
+                    <td>1,200 + 3,000 초과분 × 20%</td>
+                  </tr>
+                  <tr data-tier="tier3">
+                    <td>5,000 초과 ~ 7,000 이하</td>
+                    <td>1,600 + 5,000 초과분 × 10%</td>
+                  </tr>
+                  <tr data-tier="tier4">
+                    <td>7,000 초과</td>
+                    <td>1,800</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Checklist & 6. Notes -->
+    <section id="checklist" class="section">
+      <div class="container">
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <span class="section-tag">5. 연말 점검 사항</span>
+                <h2>연말 전 체크리스트</h2>
+              </div>
+              <span class="progress-badge" id="check-progress">0 / 4 완료</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="check-progress-bar"></div>
+            </div>
+
+            <ul class="checklist" id="year-end-checklist">
+              <li>
+                <label>
+                  <input type="checkbox" class="check-item" />
+                  <span><strong>연금저축·IRP</strong>의 납입액 및 잔여 한도 점검</span>
+                </label>
+              </li>
+              <li>
+                <label>
+                  <input type="checkbox" class="check-item" />
+                  <span><strong>주택청약종합저축</strong>의 공제 자격 점검</span>
+                </label>
+              </li>
+              <li>
+                <label>
+                  <input type="checkbox" class="check-item" />
+                  <span><strong>고향사랑기부금</strong> 혜택 점검</span>
+                </label>
+              </li>
+              <li>
+                <label>
+                  <input type="checkbox" class="check-item" />
+                  <span><strong>중도해지 불이익</strong>과 <strong>개인별 요건</strong> 유의 확인</span>
+                </label>
+              </li>
+            </ul>
+          </div>
+
+          <div class="panel-card notes-card">
+            <span class="section-tag">6. 유의 사항</span>
+            <h2>꼭 알아두어야 할 안내</h2>
+            <ul class="notice-list">
+              <li>
+                <strong>확정액 아님</strong>
+                <p>예상 환급액은 확정액이 아닙니다.</p>
+              </li>
+              <li>
+                <strong>누락된 카드 내역</strong>
+                <p>누락된 카드 내역은 2027년 1월 간소화 서비스에서 확인할 수 있습니다.</p>
+              </li>
+              <li>
+                <strong>성년 자녀 자료 조회</strong>
+                <p>성년 자녀 자료 조회에는 별도 동의가 필요합니다.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Media & Downloads -->
+    <section id="media" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">영상 및 요약 자료</span>
+          <h2>모션그래픽 영상 &amp; 요약 PDF 다운로드</h2>
+          <p>관련 자료가 모두 <code>web</code> 폴더에 포함되어 있어 바로 재생 및 다운로드할 수 있습니다.</p>
+        </div>
+
+        <div class="media-grid">
+          <div class="video-card">
+            <div class="media-header">
+              <h3>2026년 연말정산 미리보기 모션그래픽</h3>
+              <span class="file-chip">MP4</span>
+            </div>
+            <div class="video-wrapper">
+              <video id="preview-video" controls preload="metadata" playsinline>
+                <source src="2026_연말정산_미리보기_모션그래픽.mp4" type="video/mp4" />
+                브라우저가 HTML5 비디오 재생을 지원하지 않습니다.
+              </video>
+            </div>
+          </div>
+
+          <div class="download-card">
+            <div class="media-header">
+              <h3>요약 자료 PDF</h3>
+              <span class="file-chip">PDF</span>
+            </div>
+            <p class="download-desc">
+              국세청 카드뉴스 기반 요약 자료 원본 PDF 파일입니다. 서비스 개요, 이용 순서, 주요 공제 변경 사항, 신설 투자저축 소득공제 표, 연말 점검 및 유의 사항이 수록되어 있습니다.
+            </p>
+            <div class="download-actions">
+              <a class="btn btn-primary btn-block" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
+                2026_연말정산_미리보기.pdf 다운로드
+              </a>
+              <a class="btn btn-outline btn-block" href="2026_연말정산_미리보기.pdf" target="_blank" rel="noopener noreferrer">
+                새 창에서 PDF 열기
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>출처 및 활용 범위</strong>
+        <p>
+          국세청, 대한민국 정책브리핑, 「13월의 월급, 나는 얼마나 받을까?」 (2026.10.23).
+          <a href="https://www.korea.kr/multi/visualNewsView.do?newsId=148974171" target="_blank" rel="noopener noreferrer">
+            원문 보기
+          </a>
+        </p>
+        <p class="disclaimer">
+          카드뉴스의 내용을 재구성한 교육용 요약입니다. 실제 세액 계산에 필요한 전체 세법 및 세부 자격요건은 포함하지 않습니다.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
