@@ -3,31 +3,1415 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026년 연말정산 미리보기 | 인터랙티브 가이드</title>
+  <title>2026년 연말정산 미리보기 &amp; 공제 계산기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef3f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #dce4ef;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-soft: #e0ebff;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: min(1140px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .main-nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .main-nav a:hover {
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--primary-soft);
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-soft);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 44px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      margin: 0 0 22px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 1.02rem;
+    }
+
+    .hero-meta {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: baseline;
+      font-size: 0.9rem;
+    }
+
+    .meta-label {
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-cta-blink {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      border-color: rgba(147, 197, 253, 0.7);
+      color: #ffffff;
+      animation: ctaBlinkPulse 1.4s ease-in-out infinite;
+    }
+
+    .btn-cta-blink::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      animation: ctaShine 2.4s ease-in-out infinite;
+    }
+
+    .btn-cta-blink:hover {
+      animation-play-state: paused;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 24px rgba(96, 165, 250, 0.85);
+    }
+
+    @keyframes ctaBlinkPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.75), 0 6px 18px rgba(37, 99, 235, 0.45);
+      }
+      50% {
+        opacity: 0.78;
+        transform: scale(1.03);
+        box-shadow: 0 0 0 10px rgba(96, 165, 250, 0), 0 0 24px rgba(147, 197, 253, 0.9);
+      }
+    }
+
+    @keyframes ctaShine {
+      0%, 40% {
+        left: -120%;
+      }
+      100% {
+        left: 160%;
+      }
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.98);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .quick-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .quick-list li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    .quick-num {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.85rem;
+      padding-top: 2px;
+    }
+
+    .quick-list p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Live Calculator Summary Bar */
+    .calc-summary-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 22px 0;
+    }
+
+    .summary-bar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-bar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .summary-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 2px;
+    }
+
+    .kpi-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    .section {
+      padding: 52px 0;
+      scroll-margin-top: 76px;
+    }
+
+    .section-alt {
+      background: var(--surface-alt);
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .excel-ref-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .section-header h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    }
+
+    .section-header p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    /* Path Banner */
+    .path-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .path-label {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--primary);
+    }
+
+    .path-crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crumb {
+      background: var(--bg);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .crumb.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+    }
+
+    /* Stepper */
+    .stepper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .stepper-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: #f9fbfe;
+    }
+
+    .step-tab {
+      border: 0;
+      background: transparent;
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-tab:hover {
+      background: var(--primary-soft);
+    }
+
+    .step-tab.active {
+      background: #fff;
+      border-bottom-color: var(--primary);
+    }
+
+    .step-index {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .step-title {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .stepper-panel {
+      padding: 28px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .stepper-panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .stepper-panel p {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+    }
+
+    .step-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-progress-text {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Filter Pills & Changes */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active,
+    .pill-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .changes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-card.hidden {
+      display: none;
+    }
+
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .icon-blue {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .icon-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .icon-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .info-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .inline-link {
+      margin-top: auto;
+      padding-top: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .inline-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Interactive Grids */
+    .interactive-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .control-card,
+    .result-card,
+    .panel-card,
+    .video-card,
+    .download-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .control-group + .control-group {
+      margin-top: 20px;
+    }
+
+    .control-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .segmented-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .helper-note {
+      margin: 18px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .result-row-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .result-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+    }
+
+    .result-box.accent {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .result-box.accent-emerald {
+      background: var(--emerald-soft);
+      border-color: #a7f3d0;
+    }
+
+    .result-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .result-box.accent-emerald .result-value {
+      color: var(--emerald);
+    }
+
+    .result-value.big {
+      font-size: 2.05rem;
+    }
+
+    .result-value small {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .formula-code {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    /* Stacked Proportion Bar */
+    .stacked-bar-wrap {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .stacked-bar-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .stacked-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .bar-tier1 {
+      background: #2563eb;
+    }
+
+    .bar-tier2 {
+      background: #10b981;
+    }
+
+    .bar-legend {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .dot-1 {
+      background: #2563eb;
+    }
+
+    .dot-2 {
+      background: #10b981;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .table-caption {
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-caption small {
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table th {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .data-table tr.active-row {
+      background: #eff6ff;
+    }
+
+    .data-table td.active-cell {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .data-table td.active-extra {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .interactive-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .interactive-table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .interactive-table tbody tr.active-row {
+      background: #dbeafe;
+      font-weight: 700;
+    }
+
+    /* Sliders & Presets */
+    .badge-notice {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .slider-header .control-label {
+      margin-bottom: 0;
+    }
+
+    .input-with-unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .input-with-unit:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .input-with-unit input {
+      width: 106px;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .input-with-unit input:focus {
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .compact-inline-input {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .compact-inline-input input {
+      width: 64px;
+    }
+
+    .invest-result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .formula-pill {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .formula-detail {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    /* Chart Card */
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      margin-bottom: 16px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .chart-current-badge {
+      font-size: 0.78rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    #invest-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .dual-tables {
+      display: grid;
+      gap: 14px;
+    }
+
+    /* Checklist & Notes */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head h2,
+    .notes-card h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .progress-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    .checklist label:hover {
+      border-color: var(--primary-soft);
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .checklist label.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .notice-list {
+      list-style: none;
+      margin: 18px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .notice-list li {
+      background: var(--bg);
+      padding: 13px 15px;
+      border-radius: 12px;
+      border-left: 4px solid var(--amber);
+    }
+
+    .notice-list strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+    }
+
+    .notice-list p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Media & Downloads */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .media-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .media-header h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .file-chip {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .file-chip-excel {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .video-wrapper {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-wrapper video {
+      display: block;
+      width: 100%;
+      max-height: 440px;
+    }
+
+    .download-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .download-desc {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .download-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #0f172a;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 32px 0;
+      font-size: 0.88rem;
+    }
+
+    .site-footer a {
+      color: #93c5fd;
+    }
+
+    .site-footer p {
+      margin: 6px 0 0;
+    }
+
+    .disclaimer {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .main-nav {
+        display: none;
+      }
+
+      .hero-grid,
+      .kpi-grid,
+      .interactive-grid,
+      .two-col,
+      .media-grid,
+      .changes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stepper-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .result-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stepper-tabs,
+      .result-row {
+        grid-template-columns: 1fr;
+      }
+
+      .segmented-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand">
         <span class="brand-badge">2026</span>
-        <span class="brand-text">연말정산 미리보기</span>
+        <span class="brand-text">연말정산 미리보기 · 공제 계산기</span>
       </a>
       <nav class="main-nav" aria-label="주요 섹션">
-        <a href="#overview">서비스 개요</a>
-        <a href="#steps">이용 순서</a>
-        <a href="#changes">주요 공제 변경</a>
-        <a href="#card-limit">카드 공제 한도</a>
+        <a href="#overview">이용 순서</a>
+        <a href="#changes">공제 변경</a>
+        <a href="#hometown-calc">고향사랑기부금</a>
+        <a href="#card-limit">카드 한도</a>
         <a href="#investment">신설 투자저축</a>
         <a href="#checklist">연말 점검</a>
         <a href="#media">영상·자료</a>
+        <a href="dashboard.html">대시보드</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
-        요약 PDF 다운로드
-      </a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="btn btn-primary btn-sm btn-cta-blink" href="dashboard.html">
+          대시보드
+        </a>
+        <a class="btn btn-primary btn-sm" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
+          요약 PDF
+        </a>
+      </div>
     </div>
   </header>
 
@@ -36,11 +1420,11 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow">국세청 카드뉴스 기반 요약 자료 | 2026.10.23 발표</div>
-          <h1>2026년 연말정산 미리보기</h1>
+          <div class="eyebrow">국세청 카드뉴스 요약 &amp; 엑셀 수식 기반 통합 시뮬레이터 | 2026.10.23 발표</div>
+          <h1>2026년 연말정산 미리보기 &amp;<br />공제 계산기</h1>
           <p class="hero-desc">
-            2026년 예상 소득과 지출로 2027년 1월 정산 시 환급 또는 추가 납부 예상액,
-            카드 공제 효과, 절세 정보를 한눈에 확인하세요.
+            2026년 예상 소득과 지출로 2027년 1월 정산 시 환급·추가납부 예상액을 미리 점검하고,
+            고향사랑기부금·카드 소득공제 한도·신설 투자저축 소득공제를 직접 계산해 보세요.
           </p>
           <div class="hero-meta">
             <div class="meta-pill">
@@ -53,16 +1437,10 @@
             </div>
           </div>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              요약 PDF 다운로드
+            <a class="btn btn-secondary" href="2026_연말정산_공제_계산기.xlsx" download="2026_연말정산_공제_계산기.xlsx">
+              엑셀 계산기 다운로드
             </a>
             <a class="btn btn-secondary" href="#media">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M8 5v14l11-7-11-7z" fill="currentColor"/>
-              </svg>
               모션그래픽 영상 보기
             </a>
           </div>
@@ -71,38 +1449,71 @@
         <div class="hero-card" aria-label="핵심 요약 카드">
           <div class="hero-card-header">
             <span class="status-dot"></span>
-            <span>바로 확인하는 4가지 핵심</span>
+            <span>한눈에 보는 주요 기능</span>
           </div>
           <ul class="quick-list">
             <li>
               <span class="quick-num">01</span>
               <div>
-                <strong>4단계 이용 순서</strong>
-                <p>지급명세서 불러오기부터 3년간 추이 확인까지</p>
+                <strong>4단계 이용 순서 &amp; 변경사항</strong>
+                <p>지급명세서 불러오기부터 교육비·기부금·월세 변경 내용 확인</p>
               </div>
             </li>
             <li>
               <span class="quick-num">02</span>
               <div>
-                <strong>주요 공제 변경 사항</strong>
-                <p>교육비·고향사랑기부금·월세 공제 기준 변경</p>
+                <strong>고향사랑기부금 공제 계산기</strong>
+                <p>10만 원 초과 구간(40% / 15%·재난지역 30%) 자동 산출</p>
               </div>
             </li>
             <li>
               <span class="quick-num">03</span>
               <div>
-                <strong>카드 소득공제 한도 조회</strong>
-                <p>총급여 및 자녀 수별 기본 한도와 추가 한도</p>
+                <strong>카드 소득공제 한도 계산기</strong>
+                <p>총급여·자녀 수 입력 시 기본 한도 + 추가 한도 합계 계산</p>
               </div>
             </li>
             <li>
               <span class="quick-num">04</span>
               <div>
                 <strong>신설 투자저축 소득공제</strong>
-                <p>국민참여형 국민성장집합투자증권저축 계산기</p>
+                <p>국민참여형 투자저축 공제액, 실효 공제율, 구간별 곡선 그래프</p>
               </div>
             </li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Calculator Summary Bar -->
+    <section class="calc-summary-bar" aria-label="실시간 계산기 요약">
+      <div class="container">
+        <div class="summary-bar-head">
+          <div class="summary-bar-title">
+            <span class="status-dot"></span>
+            <span>실시간 공제 계산 요약</span>
+          </div>
+          <div class="summary-bar-actions">
+            <button type="button" id="btn-copy-summary" class="btn btn-outline btn-sm">계산 결과 복사</button>
+            <button type="button" id="btn-reset-all" class="btn btn-secondary btn-sm">계산기 기본값 초기화</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <a href="#hometown-calc" class="kpi-card">
+            <div class="kpi-label">고향사랑기부금 (10만 초과분 공제)</div>
+            <div class="kpi-value" id="kpi-hometown">55,000원</div>
+            <div class="kpi-meta" id="kpi-hometown-meta">기부금 300,000원 · 일반지역(15%)</div>
+          </a>
+          <a href="#card-limit" class="kpi-card">
+            <div class="kpi-label">카드 소득공제 총 한도</div>
+            <div class="kpi-value" id="kpi-card">650만 원</div>
+            <div class="kpi-meta" id="kpi-card-meta">기본 350만 원 + 추가 300만 원</div>
+          </a>
+          <a href="#investment" class="kpi-card">
+            <div class="kpi-label">신설 투자저축 소득공제액</div>
+            <div class="kpi-value" id="kpi-invest">1,500만 원</div>
+            <div class="kpi-meta" id="kpi-invest-meta">투자액 4,500만 원 · 실효 공제율 33.3%</div>
+          </a>
         </div>
       </div>
     </section>
@@ -181,7 +1592,7 @@
 
         <div class="changes-grid" id="changes-grid">
           <article class="info-card" data-category="education">
-            <div class="card-icon icon-blue">교육</div>
+            <div class="card-icon icon-blue">교육비 공제 확대</div>
             <h3>교육비</h3>
             <ul class="bullet-list">
               <li><strong>직계비속 소득요건 폐지</strong></li>
@@ -190,17 +1601,18 @@
           </article>
 
           <article class="info-card" data-category="donation">
-            <div class="card-icon icon-teal">기부</div>
+            <div class="card-icon icon-teal">구간별 세액공제율</div>
             <h3>고향사랑기부금</h3>
             <ul class="bullet-list">
               <li><strong>10만 원 초과 ~ 20만 원 이하</strong> 구간: <strong>40%</strong></li>
               <li><strong>20만 원 초과분</strong>: <strong>15%</strong></li>
               <li>특정 재난지역 기부는 요건 충족 시 <strong>30%</strong></li>
             </ul>
+            <a href="#hometown-calc" class="inline-link">아래 계산기에서 바로 계산하기 →</a>
           </article>
 
           <article class="info-card" data-category="rent">
-            <div class="card-icon icon-amber">주거</div>
+            <div class="card-icon icon-amber">적용 대상 확대</div>
             <h3>월세</h3>
             <ul class="bullet-list">
               <li>일정 요건의 <strong>맞벌이 부부</strong>로 적용 확대</li>
@@ -211,31 +1623,138 @@
       </div>
     </section>
 
-    <!-- 3-2. Interactive Card Income Deduction Limit -->
-    <section id="card-limit" class="section">
+    <!-- 3-1. Hometown Love Donation Calculator (from cal) -->
+    <section id="hometown-calc" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">3. 카드 소득공제 한도</span>
-          <h2>내 조건으로 카드 소득공제 한도 확인하기</h2>
-          <p>총급여 구간과 자녀 수를 선택하면 원문 표 기준의 기본 한도와 추가 한도를 바로 확인할 수 있습니다.</p>
+          <span class="section-tag">3-1. 고향사랑기부금 공제액 계산기 <span class="excel-ref-pill">엑셀 B10:F11</span></span>
+          <h2>고향사랑기부금 공제액 계산하기 (10만 원 초과 구간 기준)</h2>
+          <p>기부금액과 특정 재난지역 여부를 선택하면 10만 원 초과 구간의 공제액을 자동으로 계산합니다.</p>
         </div>
 
         <div class="interactive-grid">
           <div class="control-card">
             <div class="control-group">
-              <label class="control-label">총급여 구간</label>
-              <div class="segmented" role="radiogroup" aria-label="총급여 구간">
-                <button type="button" class="seg-btn active" data-salary="under70">7천만 원 이하</button>
-                <button type="button" class="seg-btn" data-salary="over70">7천만 원 초과</button>
+              <div class="slider-header">
+                <label for="input-donation" class="control-label">기부금액 (원) <span class="excel-ref-pill">B10</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-donation" min="0" max="20000000" step="10000" value="300000" />
+                  <span>원</span>
+                </div>
+              </div>
+              <input type="range" id="range-donation" min="0" max="2000000" step="10000" value="300000" aria-label="기부금액 슬라이더" />
+              <div class="range-marks">
+                <span>0원</span>
+                <span>50만 원</span>
+                <span>100만 원</span>
+                <span>150만 원</span>
+                <span>200만 원</span>
+              </div>
+              <div class="preset-buttons" aria-label="기부금액 빠른 선택">
+                <button type="button" class="preset-btn" data-donation="100000">10만 원</button>
+                <button type="button" class="preset-btn" data-donation="200000">20만 원</button>
+                <button type="button" class="preset-btn active" data-donation="300000">30만 원</button>
+                <button type="button" class="preset-btn" data-donation="500000">50만 원</button>
+                <button type="button" class="preset-btn" data-donation="1000000">100만 원</button>
               </div>
             </div>
 
             <div class="control-group">
-              <label class="control-label">자녀 수</label>
+              <label class="control-label">특정 재난지역 여부 (Y/N) <span class="excel-ref-pill">D10</span></label>
+              <div class="segmented" role="radiogroup" aria-label="특정 재난지역 여부">
+                <button type="button" class="seg-btn active" data-disaster="N">N · 일반지역 (20만 초과 15%)</button>
+                <button type="button" class="seg-btn" data-disaster="Y">Y · 특정 재난지역 (20만 초과 30%)</button>
+              </div>
+            </div>
+
+            <p class="helper-note">
+              ※ 엑셀 계산기 기준에 따라 <strong>10만 원 초과 구간</strong>의 공제액을 계산합니다. (10만 원 이하 기부 시 10만 원 초과분 공제액은 0원)
+            </p>
+          </div>
+
+          <div class="result-card">
+            <div class="result-row result-row-3">
+              <div class="result-box accent">
+                <span class="result-label">10만 초과분 공제 합계 <span class="excel-ref-pill">F11</span></span>
+                <div class="result-value" id="res-hometown-total">55,000원</div>
+              </div>
+              <div class="result-box">
+                <span class="result-label">10만~20만 이하 (40%) <span class="excel-ref-pill">B11</span></span>
+                <div class="result-value" id="res-hometown-tier1">40,000원</div>
+                <code class="formula-code">=MAX(0, MIN(B10,200000)-100000)*0.4</code>
+              </div>
+              <div class="result-box">
+                <span class="result-label" id="label-hometown-tier2">20만 초과분 (15%) <span class="excel-ref-pill">D11</span></span>
+                <div class="result-value" id="res-hometown-tier2">15,000원</div>
+                <code class="formula-code">=MAX(0, B10-200000)*IF(D10="Y",0.3,0.15)</code>
+              </div>
+            </div>
+
+            <div class="stacked-bar-wrap">
+              <div class="stacked-bar-label">구간별 공제 비중</div>
+              <div class="stacked-bar" aria-hidden="true">
+                <div class="bar-seg bar-tier1" id="bar-hometown-tier1" style="width: 72.7%"></div>
+                <div class="bar-seg bar-tier2" id="bar-hometown-tier2" style="width: 27.3%"></div>
+              </div>
+              <div class="bar-legend">
+                <span><i class="dot dot-1"></i>10만~20만 구간 (40%)</span>
+                <span><i class="dot dot-2"></i>20만 초과 구간 (<span id="legend-tier2-rate">15%</span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-2. Interactive Card Income Deduction Limit -->
+    <section id="card-limit" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">3-2. 카드 소득공제 한도 <span class="excel-ref-pill">엑셀 A13:F19</span></span>
+          <h2>내 조건으로 카드 소득공제 한도 계산하기</h2>
+          <p>총급여와 자녀 수를 입력하거나 구간 버튼을 선택하면 기본 한도, 추가 한도, 총 공제 한도를 확인할 수 있습니다.</p>
+        </div>
+
+        <div class="interactive-grid">
+          <div class="control-card">
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="input-salary" class="control-label">내 총급여 (만 원) <span class="excel-ref-pill">B18</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-salary" min="0" max="30000" step="100" value="6500" />
+                  <span>만 원</span>
+                </div>
+              </div>
+              <input type="range" id="range-salary" min="2000" max="15000" step="100" value="6500" aria-label="총급여 슬라이더" />
+              <div class="preset-buttons" aria-label="총급여 빠른 선택">
+                <button type="button" class="preset-btn" data-salary-val="4500">4,500만</button>
+                <button type="button" class="preset-btn active" data-salary-val="6500">6,500만</button>
+                <button type="button" class="preset-btn" data-salary-val="7000">7,000만</button>
+                <button type="button" class="preset-btn" data-salary-val="8500">8,500만</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">총급여 구간 빠른 선택</label>
+              <div class="segmented" role="radiogroup" aria-label="총급여 구간">
+                <button type="button" class="seg-btn active" data-salary-bracket="under70">7천만 원 이하</button>
+                <button type="button" class="seg-btn" data-salary-bracket="over70">7천만 원 초과</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">자녀 수 <span class="excel-ref-pill">D18</span></label>
               <div class="segmented segmented-3" role="radiogroup" aria-label="자녀 수">
-                <button type="button" class="seg-btn active" data-children="0">자녀 없음</button>
-                <button type="button" class="seg-btn" data-children="1">1명</button>
+                <button type="button" class="seg-btn" data-children="0">자녀 없음</button>
+                <button type="button" class="seg-btn active" data-children="1">1명</button>
                 <button type="button" class="seg-btn" data-children="2">2명 이상</button>
+              </div>
+              <div class="compact-inline-input">
+                <label for="input-children">직접 입력:</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-children" min="0" max="20" step="1" value="1" />
+                  <span>명</span>
+                </div>
               </div>
             </div>
 
@@ -245,13 +1764,17 @@
           </div>
 
           <div class="result-card">
-            <div class="result-row">
-              <div class="result-box">
-                <span class="result-label">기본 공제 한도</span>
-                <div class="result-value"><span id="card-base-limit">300</span> <small>만 원</small></div>
-              </div>
+            <div class="result-row result-row-3">
               <div class="result-box accent">
-                <span class="result-label">추가 한도 (전통시장·대중교통 등)</span>
+                <span class="result-label">총 공제 한도 <span class="excel-ref-pill">F19</span></span>
+                <div class="result-value"><span id="card-total-limit">650</span> <small>만 원</small></div>
+              </div>
+              <div class="result-box">
+                <span class="result-label">기본 공제 한도 <span class="excel-ref-pill">B19</span></span>
+                <div class="result-value"><span id="card-base-limit">350</span> <small>만 원</small></div>
+              </div>
+              <div class="result-box accent-emerald">
+                <span class="result-label">추가 한도 <span class="excel-ref-pill">D19</span></span>
                 <div class="result-value"><span id="card-extra-limit">300</span> <small>만 원</small></div>
               </div>
             </div>
@@ -291,10 +1814,10 @@
     </section>
 
     <!-- 4. New Investment Savings Deduction -->
-    <section id="investment" class="section section-alt">
+    <section id="investment" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">4. 신설 투자저축 소득공제</span>
+          <span class="section-tag">4. 신설 투자저축 소득공제 <span class="excel-ref-pill">엑셀 시트2</span></span>
           <h2>국민참여형 국민성장집합투자증권저축 계산기</h2>
           <p>전용저축을 통해 3년 이상 투자하는 경우 적용 가능하며, 3년 전 양도·환매 시 추징됩니다.</p>
         </div>
@@ -305,13 +1828,13 @@
 
             <div class="control-group">
               <div class="slider-header">
-                <label for="invest-input" class="control-label">투자액 입력 (만 원)</label>
+                <label for="invest-input" class="control-label">투자액 입력 (만 원) <span class="excel-ref-pill">B5</span></label>
                 <div class="input-with-unit">
-                  <input type="number" id="invest-input" min="0" max="10000" step="100" value="4000" aria-label="투자액 만 원 단위 입력" />
+                  <input type="number" id="invest-input" min="0" max="20000" step="100" value="4500" aria-label="투자액 만 원 단위 입력" />
                   <span>만 원</span>
                 </div>
               </div>
-              <input type="range" id="invest-slider" min="0" max="10000" step="100" value="4000" aria-label="투자액 슬라이더" />
+              <input type="range" id="invest-slider" min="0" max="10000" step="100" value="4500" aria-label="투자액 슬라이더" />
               <div class="range-marks">
                 <span>0</span>
                 <span>3,000</span>
@@ -322,32 +1845,20 @@
             </div>
 
             <div class="preset-buttons" aria-label="예시 투자액 빠른 선택">
-              <button type="button" class="preset-btn" data-amount="2000">2,000만 원</button>
-              <button type="button" class="preset-btn" data-amount="3000">3,000만 원</button>
-              <button type="button" class="preset-btn" data-amount="5000">5,000만 원</button>
-              <button type="button" class="preset-btn" data-amount="7000">7,000만 원</button>
-              <button type="button" class="preset-btn" data-amount="8000">8,000만 원</button>
-            </div>
-          </div>
-
-          <div class="result-card">
-            <div class="invest-result-top">
-              <div>
-                <span class="result-label">예상 소득공제액</span>
-                <div class="result-value big"><span id="invest-deduction">1,400</span> <small>만 원</small></div>
-              </div>
-              <div class="formula-pill" id="invest-formula-badge">1,200 + 3,000 초과분 × 20%</div>
+              <button type="button" class="preset-btn" data-amount="1000">1,000만</button>
+              <button type="button" class="preset-btn" data-amount="3000">3,000만</button>
+              <button type="button" class="preset-btn active" data-amount="4500">4,500만</button>
+              <button type="button" class="preset-btn" data-amount="5000">5,000만</button>
+              <button type="button" class="preset-btn" data-amount="7000">7,000만</button>
+              <button type="button" class="preset-btn" data-amount="8000">8,000만</button>
             </div>
 
-            <p class="formula-detail" id="invest-formula-detail">
-              3,000만 원 초과 ~ 5,000만 원 이하 구간 적용: 1,200 + (4,000 - 3,000) × 20% = 1,400만 원
-            </p>
-
-            <div class="table-wrap">
+            <div class="table-wrap" style="margin-top: 20px;">
+              <div class="table-caption">투자액 구간별 공제 기준 (단위: 만 원)</div>
               <table class="data-table" aria-label="투자액별 공제액 표 (단위: 만 원)">
                 <thead>
                   <tr>
-                    <th>투자액 (만 원)</th>
+                    <th>투자액 구간</th>
                     <th>공제액 계산 기준</th>
                   </tr>
                 </thead>
@@ -372,12 +1883,57 @@
               </table>
             </div>
           </div>
+
+          <div class="result-card">
+            <div class="result-row">
+              <div class="result-box accent">
+                <span class="result-label">계산된 소득공제액 <span class="excel-ref-pill">D5</span></span>
+                <div class="result-value big"><span id="invest-deduction">1,500</span> <small>만 원</small></div>
+              </div>
+              <div class="result-box accent-emerald">
+                <span class="result-label">실효 공제율 <span class="excel-ref-pill">E5</span></span>
+                <div class="result-value big"><span id="invest-rate">33.3</span> <small>%</small></div>
+              </div>
+            </div>
+
+            <div class="invest-result-top">
+              <div class="formula-pill" id="invest-formula-badge">1,200 + 3,000 초과분 × 20%</div>
+            </div>
+
+            <p class="formula-detail" id="invest-formula-detail">
+              3,000만 원 초과 ~ 5,000만 원 이하 구간 적용: 1,200 + (4,500 - 3,000) × 20% = 1,500만 원
+            </p>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <span>투자액별 공제액 곡선 (1,000 ~ 8,000만 원)</span>
+                <span class="chart-current-badge" id="chart-badge">현재: 4,500만 원 → 1,500만 원</span>
+              </div>
+              <svg id="invest-chart" viewBox="0 0 600 210" role="img" aria-label="투자액별 소득공제액 시뮬레이션 차트"></svg>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-caption">
+                투자액별 공제액 시뮬레이션 <small>(행을 클릭하면 해당 금액이 입력됩니다)</small>
+              </div>
+              <table class="data-table interactive-table" id="invest-sim-table">
+                <thead>
+                  <tr>
+                    <th>투자액 (만 원)</th>
+                    <th>공제액 (만 원)</th>
+                    <th>실효 공제율</th>
+                  </tr>
+                </thead>
+                <tbody id="invest-sim-tbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 5. Checklist & 6. Notes -->
-    <section id="checklist" class="section">
+    <section id="checklist" class="section section-alt">
       <div class="container">
         <div class="two-col">
           <div class="panel-card">
@@ -426,7 +1982,7 @@
             <ul class="notice-list">
               <li>
                 <strong>확정액 아님</strong>
-                <p>예상 환급액은 확정액이 아닙니다.</p>
+                <p>예상 환급액·공제액은 확정액이 아닙니다.</p>
               </li>
               <li>
                 <strong>누락된 카드 내역</strong>
@@ -443,11 +1999,11 @@
     </section>
 
     <!-- Media & Downloads -->
-    <section id="media" class="section section-alt">
+    <section id="media" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">영상 및 요약 자료</span>
-          <h2>모션그래픽 영상 &amp; 요약 PDF 다운로드</h2>
+          <span class="section-tag">영상 및 원본 자료</span>
+          <h2>모션그래픽 영상 &amp; PDF·엑셀 다운로드</h2>
           <p>관련 자료가 모두 <code>web</code> 폴더에 포함되어 있어 바로 재생 및 다운로드할 수 있습니다.</p>
         </div>
 
@@ -465,21 +2021,38 @@
             </div>
           </div>
 
-          <div class="download-card">
-            <div class="media-header">
-              <h3>요약 자료 PDF</h3>
-              <span class="file-chip">PDF</span>
+          <div class="download-stack">
+            <div class="download-card">
+              <div class="media-header">
+                <h3>공제 계산기 엑셀 원본</h3>
+                <span class="file-chip file-chip-excel">XLSX</span>
+              </div>
+              <p class="download-desc">
+                고향사랑기부금, 카드 소득공제 한도, 신설 투자저축 소득공제 수식이 담긴 엑셀 파일입니다.
+              </p>
+              <div class="download-actions">
+                <a class="btn btn-primary btn-block" href="2026_연말정산_공제_계산기.xlsx" download="2026_연말정산_공제_계산기.xlsx">
+                  2026_연말정산_공제_계산기.xlsx 다운로드
+                </a>
+              </div>
             </div>
-            <p class="download-desc">
-              국세청 카드뉴스 기반 요약 자료 원본 PDF 파일입니다. 서비스 개요, 이용 순서, 주요 공제 변경 사항, 신설 투자저축 소득공제 표, 연말 점검 및 유의 사항이 수록되어 있습니다.
-            </p>
-            <div class="download-actions">
-              <a class="btn btn-primary btn-block" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
-                2026_연말정산_미리보기.pdf 다운로드
-              </a>
-              <a class="btn btn-outline btn-block" href="2026_연말정산_미리보기.pdf" target="_blank" rel="noopener noreferrer">
-                새 창에서 PDF 열기
-              </a>
+
+            <div class="download-card">
+              <div class="media-header">
+                <h3>요약 자료 PDF</h3>
+                <span class="file-chip">PDF</span>
+              </div>
+              <p class="download-desc">
+                국세청 카드뉴스 기반 요약 자료 원본 PDF 파일입니다.
+              </p>
+              <div class="download-actions">
+                <a class="btn btn-secondary btn-block" href="2026_연말정산_미리보기.pdf" download="2026_연말정산_미리보기.pdf">
+                  2026_연말정산_미리보기.pdf 다운로드
+                </a>
+                <a class="btn btn-outline btn-block" href="2026_연말정산_미리보기.pdf" target="_blank" rel="noopener noreferrer">
+                  새 창에서 PDF 열기
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -492,18 +2065,503 @@
       <div>
         <strong>출처 및 활용 범위</strong>
         <p>
-          국세청, 대한민국 정책브리핑, 「13월의 월급, 나는 얼마나 받을까?」 (2026.10.23).
+          국세청, 대한민국 정책브리핑, 「13월의 월급, 나는 얼마나 받을까?」 (2026.10.23) 및 <code>2026_연말정산_공제_계산기.xlsx</code>.
           <a href="https://www.korea.kr/multi/visualNewsView.do?newsId=148974171" target="_blank" rel="noopener noreferrer">
             원문 보기
           </a>
         </p>
         <p class="disclaimer">
-          카드뉴스의 내용을 재구성한 교육용 요약입니다. 실제 세액 계산에 필요한 전체 세법 및 세부 자격요건은 포함하지 않습니다.
+          카드뉴스의 내용과 제공된 엑셀 수식을 재구성한 시뮬레이터입니다. 실제 세액 계산에 필요한 전체 세법 및 개인별 세부 자격요건은 포함하지 않습니다.
         </p>
       </div>
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DEFAULTS = {
+        donation: 300000,
+        disaster: "N",
+        salary: 6500,
+        children: 1,
+        invest: 4500,
+      };
+      const SIM_AMOUNTS = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000];
+      const state = { ...DEFAULTS };
+
+      const fmtNum = (n) => Math.round(n).toLocaleString("ko-KR");
+      const fmtDecimal = (n) => Number(n).toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+      const fmtWon = (n) => `${fmtNum(n)}원`;
+      const fmtManWon = (n) => `${fmtDecimal(n)}만 원`;
+      const fmtPct = (r) => (r * 100).toFixed(1);
+
+      function clampNonNegative(val, fallback = 0) {
+        const num = Number(val);
+        return !Number.isFinite(num) || num < 0 ? fallback : num;
+      }
+
+      // Toast
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      // 1. 4-Step Usage Guide
+      const steps = [
+        {
+          badge: "1단계",
+          heading: "전년도 지급명세서 불러오기 및 예상 총급여·기납부세액 입력",
+          description: "전년도 지급명세서를 불러와 예상 총급여와 기납부세액을 입력한다.",
+        },
+        {
+          badge: "2단계",
+          heading: "1~9월 카드 실적 확인 및 10~12월 예상 소비액 입력",
+          description: "1~9월 카드 실적을 확인하고 10~12월 예상 소비액을 입력한다.",
+        },
+        {
+          badge: "3단계",
+          heading: "예상 공제액 수정",
+          description: "주택자금, 보험료, 의료비, 교육비 등 예상 공제액을 수정한다.",
+        },
+        {
+          badge: "4단계",
+          heading: "예상세액 및 최근 3년간 추이 확인",
+          description: "예상세액 및 최근 3년간 공제액과 세액 추이를 살핀다.",
+        },
+      ];
+
+      let currentStep = 0;
+      const stepTabs = document.querySelectorAll(".step-tab");
+      const stepBadge = document.getElementById("step-badge");
+      const stepHeading = document.getElementById("step-heading");
+      const stepDesc = document.getElementById("step-description");
+      const prevStepBtn = document.getElementById("prev-step");
+      const nextStepBtn = document.getElementById("next-step");
+      const stepProgressText = document.getElementById("step-progress-text");
+
+      function renderStep(index) {
+        currentStep = Math.max(0, Math.min(steps.length - 1, index));
+        const item = steps[currentStep];
+        stepBadge.textContent = item.badge;
+        stepHeading.textContent = item.heading;
+        stepDesc.textContent = item.description;
+        stepProgressText.textContent = `${currentStep + 1} / ${steps.length}`;
+        prevStepBtn.disabled = currentStep === 0;
+        nextStepBtn.disabled = currentStep === steps.length - 1;
+        stepTabs.forEach((tab, idx) => {
+          const isActive = idx === currentStep;
+          tab.classList.toggle("active", isActive);
+          tab.setAttribute("aria-selected", String(isActive));
+        });
+      }
+
+      stepTabs.forEach((tab) => tab.addEventListener("click", () => renderStep(Number(tab.dataset.step))));
+      prevStepBtn.addEventListener("click", () => renderStep(currentStep - 1));
+      nextStepBtn.addEventListener("click", () => renderStep(currentStep + 1));
+
+      // 2. Deduction Changes Filter
+      const filterBtns = document.querySelectorAll(".pill-btn");
+      const changeCards = document.querySelectorAll("#changes-grid .info-card");
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.change;
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          changeCards.forEach((card) => {
+            card.classList.toggle("hidden", target !== "all" && card.dataset.category !== target);
+          });
+        });
+      });
+
+      // 3-1. Hometown Love Donation Calculator (Excel B10:F11)
+      function calcHometown(donation, disaster) {
+        const b10 = Math.max(0, donation);
+        const isDisaster = String(disaster).toUpperCase() === "Y";
+        const b11 = Math.max(0, Math.min(b10, 200000) - 100000) * 0.4;
+        const d11 = Math.max(0, b10 - 200000) * (isDisaster ? 0.3 : 0.15);
+        const f11 = b11 + d11;
+        return { b11, d11, f11, isDisaster };
+      }
+
+      const inputDonation = document.getElementById("input-donation");
+      const rangeDonation = document.getElementById("range-donation");
+
+      function renderHometown() {
+        const { b11, d11, f11, isDisaster } = calcHometown(state.donation, state.disaster);
+        const rateStr = isDisaster ? "30%" : "15%";
+
+        document.getElementById("res-hometown-total").textContent = fmtWon(f11);
+        document.getElementById("res-hometown-tier1").textContent = fmtWon(b11);
+        document.getElementById("res-hometown-tier2").textContent = fmtWon(d11);
+        document.getElementById("label-hometown-tier2").innerHTML =
+          `20만 초과분 (${rateStr}) <span class="excel-ref-pill">D11</span>`;
+        document.getElementById("legend-tier2-rate").textContent = rateStr;
+
+        const p1 = f11 > 0 ? (b11 / f11) * 100 : 0;
+        const p2 = f11 > 0 ? (d11 / f11) * 100 : 0;
+        document.getElementById("bar-hometown-tier1").style.width = `${p1.toFixed(1)}%`;
+        document.getElementById("bar-hometown-tier2").style.width = `${p2.toFixed(1)}%`;
+
+        document.getElementById("kpi-hometown").textContent = fmtWon(f11);
+        document.getElementById("kpi-hometown-meta").textContent =
+          `기부금 ${fmtWon(state.donation)} · ${isDisaster ? "특정 재난지역(30%)" : "일반지역(15%)"}`;
+
+        document.querySelectorAll("[data-donation]").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.donation) === state.donation);
+        });
+        document.querySelectorAll("[data-disaster]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.disaster === state.disaster);
+        });
+      }
+
+      inputDonation.addEventListener("input", () => {
+        state.donation = clampNonNegative(inputDonation.value, 0);
+        rangeDonation.value = Math.min(state.donation, Number(rangeDonation.max));
+        renderHometown();
+      });
+      rangeDonation.addEventListener("input", () => {
+        state.donation = Number(rangeDonation.value);
+        inputDonation.value = state.donation;
+        renderHometown();
+      });
+      document.querySelectorAll("[data-donation]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.donation = Number(btn.dataset.donation);
+          inputDonation.value = state.donation;
+          rangeDonation.value = Math.min(state.donation, Number(rangeDonation.max));
+          renderHometown();
+        });
+      });
+      document.querySelectorAll("[data-disaster]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.disaster = btn.dataset.disaster;
+          renderHometown();
+        });
+      });
+
+      // 3-2. Card Income Deduction Limit Calculator (Excel A13:F19)
+      function calcCardLimit(salary, children) {
+        const isUnder = salary <= 7000;
+        const bracket = isUnder ? "under70" : "over70";
+        const childKey = children <= 0 ? 0 : children === 1 ? 1 : 2;
+        const table = {
+          under70: { base: [300, 350, 400], extra: 300 },
+          over70: { base: [250, 275, 300], extra: 200 },
+        };
+        const b19 = table[bracket].base[childKey];
+        const d19 = table[bracket].extra;
+        const f19 = b19 + d19;
+        return { b19, d19, f19, bracket, childKey };
+      }
+
+      const inputSalary = document.getElementById("input-salary");
+      const rangeSalary = document.getElementById("range-salary");
+      const inputChildren = document.getElementById("input-children");
+
+      function renderCardLimit() {
+        const { b19, d19, f19, bracket, childKey } = calcCardLimit(state.salary, state.children);
+
+        document.getElementById("card-total-limit").textContent = fmtNum(f19);
+        document.getElementById("card-base-limit").textContent = fmtNum(b19);
+        document.getElementById("card-extra-limit").textContent = fmtNum(d19);
+
+        document.getElementById("kpi-card").textContent = fmtManWon(f19);
+        document.getElementById("kpi-card-meta").textContent = `기본 ${fmtManWon(b19)} + 추가 ${fmtManWon(d19)}`;
+
+        document.querySelectorAll("[data-salary-val]").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.salaryVal) === state.salary);
+        });
+        document.querySelectorAll("[data-salary-bracket]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.salaryBracket === bracket);
+        });
+        document.querySelectorAll("[data-children]").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.children) === childKey);
+        });
+
+        document.querySelectorAll("[data-row-salary]").forEach((row) => {
+          row.classList.toggle("active-row", row.dataset.rowSalary === bracket);
+        });
+        document.querySelectorAll("[data-cell]").forEach((cell) => {
+          const isBase = cell.dataset.cell === `${bracket}-${childKey}`;
+          const isExtra = cell.dataset.cell === `${bracket}-extra`;
+          cell.classList.toggle("active-cell", isBase);
+          cell.classList.toggle("active-extra", isExtra);
+        });
+      }
+
+      inputSalary.addEventListener("input", () => {
+        state.salary = clampNonNegative(inputSalary.value, 0);
+        rangeSalary.value = Math.min(Math.max(state.salary, Number(rangeSalary.min)), Number(rangeSalary.max));
+        renderCardLimit();
+      });
+      rangeSalary.addEventListener("input", () => {
+        state.salary = Number(rangeSalary.value);
+        inputSalary.value = state.salary;
+        renderCardLimit();
+      });
+      document.querySelectorAll("[data-salary-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.salary = Number(btn.dataset.salaryVal);
+          inputSalary.value = state.salary;
+          rangeSalary.value = Math.min(Math.max(state.salary, Number(rangeSalary.min)), Number(rangeSalary.max));
+          renderCardLimit();
+        });
+      });
+      document.querySelectorAll("[data-salary-bracket]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.salary = btn.dataset.salaryBracket === "under70" ? 6500 : 8500;
+          inputSalary.value = state.salary;
+          rangeSalary.value = state.salary;
+          renderCardLimit();
+        });
+      });
+      document.querySelectorAll("[data-children]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.children = Number(btn.dataset.children);
+          inputChildren.value = state.children;
+          renderCardLimit();
+        });
+      });
+      inputChildren.addEventListener("input", () => {
+        state.children = Math.floor(clampNonNegative(inputChildren.value, 0));
+        renderCardLimit();
+      });
+
+      // 4. New Investment Savings Income Deduction (Excel Sheet 2)
+      function calcInvestDeduction(invest) {
+        const amount = Math.max(0, invest);
+        let d5 = 0;
+        let tierKey = "tier1";
+        let formulaText = "";
+        let detailText = "";
+
+        if (amount <= 3000) {
+          tierKey = "tier1";
+          d5 = amount * 0.4;
+          formulaText = "투자액 × 40%";
+          detailText = `3,000만 원 이하 구간 적용: ${fmtDecimal(amount)} × 40% = ${fmtDecimal(d5)}만 원`;
+        } else if (amount <= 5000) {
+          tierKey = "tier2";
+          d5 = 1200 + (amount - 3000) * 0.2;
+          formulaText = "1,200 + 3,000 초과분 × 20%";
+          detailText = `3,000만 원 초과 ~ 5,000만 원 이하 구간 적용: 1,200 + (${fmtDecimal(amount)} - 3,000) × 20% = ${fmtDecimal(d5)}만 원`;
+        } else if (amount <= 7000) {
+          tierKey = "tier3";
+          d5 = 1600 + (amount - 5000) * 0.1;
+          formulaText = "1,600 + 5,000 초과분 × 10%";
+          detailText = `5,000만 원 초과 ~ 7,000만 원 이하 구간 적용: 1,600 + (${fmtDecimal(amount)} - 5,000) × 10% = ${fmtDecimal(d5)}만 원`;
+        } else {
+          tierKey = "tier4";
+          d5 = 1800;
+          formulaText = "1,800만 원 (정액)";
+          detailText = "7,000만 원 초과 구간 적용: 공제액 1,800만 원";
+        }
+
+        const e5 = amount > 0 ? d5 / amount : 0;
+        return { d5, e5, tierKey, formulaText, detailText };
+      }
+
+      const investInput = document.getElementById("invest-input");
+      const investSlider = document.getElementById("invest-slider");
+      const investSimTbody = document.getElementById("invest-sim-tbody");
+      const investChart = document.getElementById("invest-chart");
+
+      function renderInvestChart(currentInvest, currentDeduction) {
+        const width = 600;
+        const height = 210;
+        const pad = { top: 18, right: 24, bottom: 34, left: 50 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+        const maxX = 8000;
+        const maxY = 2000;
+
+        const xToPx = (x) => pad.left + (Math.min(x, maxX) / maxX) * plotW;
+        const yToPx = (y) => pad.top + plotH - (Math.min(y, maxY) / maxY) * plotH;
+
+        const pts = [0, 3000, 5000, 7000, 8000].map((x) => {
+          const { d5 } = calcInvestDeduction(x);
+          return { px: xToPx(x), py: yToPx(d5) };
+        });
+
+        const linePath = pts
+          .map((p, i) => `${i === 0 ? "M" : "L"} ${p.px.toFixed(1)} ${p.py.toFixed(1)}`)
+          .join(" ");
+        const areaPath = `${linePath} L ${pts[pts.length - 1].px.toFixed(1)} ${yToPx(0).toFixed(1)} L ${pts[0].px.toFixed(1)} ${yToPx(0).toFixed(1)} Z`;
+
+        const gridLines = [0, 600, 1200, 1600, 1800]
+          .map(
+            (y) => `
+          <line x1="${pad.left}" y1="${yToPx(y)}" x2="${width - pad.right}" y2="${yToPx(y)}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+          <text x="${pad.left - 8}" y="${yToPx(y) + 4}" text-anchor="end" font-size="11" fill="#64748b">${y.toLocaleString()}</text>
+        `
+          )
+          .join("");
+
+        const xLabels = [0, 2000, 3000, 5000, 7000, 8000]
+          .map(
+            (x) => `
+          <text x="${xToPx(x)}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${x === 0 ? "0" : `${(x / 1000).toFixed(0)}천`}</text>
+        `
+          )
+          .join("");
+
+        const curPx = xToPx(Math.max(0, currentInvest));
+        const curPy = yToPx(currentDeduction);
+
+        investChart.innerHTML = `
+          <defs>
+            <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <line x1="${pad.left}" y1="${yToPx(0)}" x2="${width - pad.right}" y2="${yToPx(0)}" stroke="#94a3b8" />
+          ${xLabels}
+          <path d="${areaPath}" fill="url(#curveFill)" />
+          <path d="${linePath}" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="${curPx}" y1="${curPy}" x2="${curPx}" y2="${yToPx(0)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="${curPx}" cy="${curPy}" r="6" fill="#059669" stroke="#ffffff" stroke-width="2.5" />
+        `;
+      }
+
+      function renderInvest() {
+        const { d5, e5, tierKey, formulaText, detailText } = calcInvestDeduction(state.invest);
+
+        document.getElementById("invest-deduction").textContent = fmtDecimal(d5);
+        document.getElementById("invest-rate").textContent = fmtPct(e5);
+        document.getElementById("invest-formula-badge").textContent = formulaText;
+        document.getElementById("invest-formula-detail").textContent = detailText;
+        document.getElementById("chart-badge").textContent = `현재: ${fmtManWon(state.invest)} → ${fmtManWon(d5)}`;
+
+        document.getElementById("kpi-invest").textContent = fmtManWon(d5);
+        document.getElementById("kpi-invest-meta").textContent =
+          `투자액 ${fmtManWon(state.invest)} · 실효 공제율 ${fmtPct(e5)}%`;
+
+        document.querySelectorAll("[data-tier]").forEach((row) => {
+          row.classList.toggle("active-row", row.dataset.tier === tierKey);
+        });
+        document.querySelectorAll("[data-amount]").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.amount) === state.invest);
+        });
+
+        investSimTbody.innerHTML = SIM_AMOUNTS.map((amt) => {
+          const sim = calcInvestDeduction(amt);
+          return `
+            <tr data-sim-amount="${amt}" class="${state.invest === amt ? "active-row" : ""}">
+              <td>${fmtNum(amt)}</td>
+              <td>${fmtNum(sim.d5)}</td>
+              <td>${fmtPct(sim.e5)}%</td>
+            </tr>
+          `;
+        }).join("");
+
+        renderInvestChart(state.invest, d5);
+      }
+
+      investInput.addEventListener("input", () => {
+        state.invest = clampNonNegative(investInput.value, 0);
+        investSlider.value = Math.min(state.invest, Number(investSlider.max));
+        renderInvest();
+      });
+      investSlider.addEventListener("input", () => {
+        state.invest = Number(investSlider.value);
+        investInput.value = state.invest;
+        renderInvest();
+      });
+      document.querySelectorAll("[data-amount]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.invest = Number(btn.dataset.amount);
+          investInput.value = state.invest;
+          investSlider.value = Math.min(state.invest, Number(investSlider.max));
+          renderInvest();
+        });
+      });
+      investSimTbody.addEventListener("click", (e) => {
+        const row = e.target.closest("tr[data-sim-amount]");
+        if (!row) return;
+        state.invest = Number(row.dataset.simAmount);
+        investInput.value = state.invest;
+        investSlider.value = Math.min(state.invest, Number(investSlider.max));
+        renderInvest();
+      });
+
+      // 5. Year-End Checklist Progress
+      const checkItems = document.querySelectorAll(".check-item");
+      const checkProgress = document.getElementById("check-progress");
+      const checkProgressBar = document.getElementById("check-progress-bar");
+
+      function updateChecklist() {
+        const total = checkItems.length;
+        let done = 0;
+        checkItems.forEach((cb) => {
+          const label = cb.closest("label");
+          if (cb.checked) {
+            done += 1;
+            label.classList.add("checked");
+          } else {
+            label.classList.remove("checked");
+          }
+        });
+        checkProgress.textContent = `${done} / ${total} 완료`;
+        checkProgressBar.style.width = `${(done / total) * 100}%`;
+      }
+
+      checkItems.forEach((cb) => cb.addEventListener("change", updateChecklist));
+
+      // Reset & Copy Summary
+      document.getElementById("btn-reset-all").addEventListener("click", () => {
+        Object.assign(state, DEFAULTS);
+        inputDonation.value = state.donation;
+        rangeDonation.value = state.donation;
+        inputSalary.value = state.salary;
+        rangeSalary.value = state.salary;
+        inputChildren.value = state.children;
+        investInput.value = state.invest;
+        investSlider.value = state.invest;
+        renderHometown();
+        renderCardLimit();
+        renderInvest();
+        showToast("계산기가 엑셀 기본값으로 초기화되었습니다.");
+      });
+
+      document.getElementById("btn-copy-summary").addEventListener("click", async () => {
+        const h = calcHometown(state.donation, state.disaster);
+        const c = calcCardLimit(state.salary, state.children);
+        const inv = calcInvestDeduction(state.invest);
+        const text = [
+          "[2026 연말정산 공제 계산기 요약]",
+          `1. 고향사랑기부금 (기부금 ${fmtWon(state.donation)}, 재난지역 ${state.disaster}): 10만 초과분 공제 합계 ${fmtWon(h.f11)} (10~20만 ${fmtWon(h.b11)} + 20만 초과 ${fmtWon(h.d11)})`,
+          `2. 카드 소득공제 한도 (총급여 ${fmtManWon(state.salary)}, 자녀 ${state.children}명): 총 ${fmtManWon(c.f19)} (기본 ${fmtManWon(c.b19)} + 추가 ${fmtManWon(c.d19)})`,
+          `3. 신설 투자저축 소득공제 (투자액 ${fmtManWon(state.invest)}): 소득공제액 ${fmtManWon(inv.d5)} (실효 공제율 ${fmtPct(inv.e5)}%)`,
+        ].join("\n");
+
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("계산 결과가 클립보드에 복사되었습니다.");
+        } catch {
+          showToast("클립보드 복사를 지원하지 않는 환경입니다.");
+        }
+      });
+
+      // Init all
+      renderStep(0);
+      renderHometown();
+      renderCardLimit();
+      renderInvest();
+      updateChecklist();
+    })();
+  </script>
 </body>
 </html>

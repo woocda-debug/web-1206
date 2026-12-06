@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 연말정산 공제 데이터 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #273449;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --violet: #8b5cf6;
+      --rose: #f43f5e;
+      --radius: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: radial-gradient(circle at 15% 10%, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1360px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blue);
+      color: #93c5fd;
+    }
+
+    /* Main */
+    .main {
+      padding: 24px 0 56px;
+      display: grid;
+      gap: 22px;
+    }
+
+    /* Upload & What-If Control Panel */
+    .ingest-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.55fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.28);
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(96, 165, 250, 0.45);
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.55);
+      padding: 22px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+      min-height: 170px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      transform: scale(1.01);
+    }
+
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: #60a5fa;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .dropzone strong {
+      font-size: 0.98rem;
+    }
+
+    .dropzone span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .controls-panel h2,
+    .card-title-row h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #93c5fd;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+    }
+
+    .whatif-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .control-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .control-box.span-2 {
+      grid-column: span 2;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .cell-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      color: #6ee7b7;
+      background: var(--emerald-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .inline-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inline-input-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .num-input {
+      width: 110px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: right;
+      font-family: inherit;
+    }
+
+    .seg-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .seg-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+
+    .kpi-card.kpi-emerald::before {
+      background: linear-gradient(90deg, var(--emerald), #34d399);
+    }
+
+    .kpi-card.kpi-amber::before {
+      background: linear-gradient(90deg, var(--amber), #fbbf24);
+    }
+
+    .kpi-card.kpi-violet::before {
+      background: linear-gradient(90deg, var(--violet), #a78bfa);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      margin: 6px 0 4px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    /* Visualization Grids */
+    .viz-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .viz-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    .chart-box-tall {
+      height: 310px;
+    }
+
+    /* Custom SVG Gauges */
+    .gauges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .gauge-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .gauge-item svg {
+      width: 100%;
+      max-width: 150px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .gauge-title {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .gauge-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Heatmap Table */
+    .heatmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      font-size: 0.85rem;
+    }
+
+    .heatmap-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .heatmap-table td {
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      font-weight: 700;
+      border: 2px solid transparent;
+      transition: transform 0.15s ease;
+    }
+
+    .heatmap-table td.heat-active {
+      border-color: #ffffff;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.55);
+      transform: scale(1.03);
+    }
+
+    .heat-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Changes Summary Table */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .summary-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .summary-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill-item {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: #93c5fd;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      border: 1px solid var(--blue);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .ingest-grid,
+      .viz-grid-2,
+      .viz-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .whatif-grid,
+      .gauges-grid {
+        grid-template-columns: 1fr;
+      }
+      .control-box.span-2 {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">26</div>
+        <div>
+          <h1>2026 연말정산 공제 데이터 대시보드</h1>
+          <p>엑셀 파일(<code>주요_공제_변경사항</code> · <code>신설_투자저축_소득공제</code>) 기반 다중 시각화 분석</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="file-status-pill" id="file-status-pill">
+          <span class="dot-live"></span>
+          <span id="file-status-text">기본 데이터 로드됨 (2026_연말정산_공제_계산기.xlsx 구조)</span>
+        </div>
+        <a href="2026_연말정산_공제_계산기.xlsx" download="2026_연말정산_공제_계산기.xlsx" class="btn btn-ghost">
+          샘플 엑셀 다운로드
+        </a>
+        <button type="button" id="btn-reset-excel" class="btn btn-primary">
+          원본 값 복원
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- Excel Upload & Live Parameter Controls -->
+    <section class="ingest-grid">
+      <div class="card">
+        <label class="dropzone" id="dropzone" for="xlsx-file-input">
+          <input type="file" id="xlsx-file-input" accept=".xlsx,.xls" hidden />
+          <div class="dropzone-icon">XLS</div>
+          <strong>엑셀 파일(.xlsx)을 드래그하거나 클릭하여 업로드</strong>
+          <span>동일한 2개 시트 구조(주요_공제_변경사항, 신설_투자저축_소득공제)를 자동 파싱합니다</span>
+        </label>
+      </div>
+
+      <div class="card controls-panel">
+        <div class="card-title-row">
+          <h2>실시간 시뮬레이션 파라미터 (엑셀 입력 셀 연동)</h2>
+          <span class="badge-tag badge-emerald">What-If 실시간 반영</span>
+        </div>
+
+        <div class="whatif-grid">
+          <div class="control-box">
+            <div class="control-top">
+              <span>고향사랑 기부금액 (원)</span>
+              <span class="cell-tag">B10</span>
+            </div>
+            <div class="inline-input-row">
+              <input type="range" id="range-donation" min="0" max="2000000" step="10000" value="300000" />
+              <input type="number" id="input-donation" class="num-input" min="0" max="20000000" step="10000" value="300000" />
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-top">
+              <span>특정 재난지역 여부</span>
+              <span class="cell-tag">D10</span>
+            </div>
+            <div class="seg-row">
+              <button type="button" class="seg-btn active" data-disaster="N">N (일반 15%)</button>
+              <button type="button" class="seg-btn" data-disaster="Y">Y (재난 30%)</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-top">
+              <span>내 총급여 (만 원)</span>
+              <span class="cell-tag">B18</span>
+            </div>
+            <div class="inline-input-row">
+              <input type="range" id="range-salary" min="2000" max="15000" step="100" value="6500" />
+              <input type="number" id="input-salary" class="num-input" min="0" max="30000" step="100" value="6500" />
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-top">
+              <span>자녀 수 (명)</span>
+              <span class="cell-tag">D18</span>
+            </div>
+            <div class="seg-row">
+              <button type="button" class="seg-btn" data-children="0">0명</button>
+              <button type="button" class="seg-btn active" data-children="1">1명</button>
+              <button type="button" class="seg-btn" data-children="2">2명+</button>
+              <input type="number" id="input-children" class="num-input" style="width: 64px;" min="0" max="20" value="1" />
+            </div>
+          </div>
+
+          <div class="control-box span-2">
+            <div class="control-top">
+              <span>신설 투자저축 1인당 투자액 (만 원)</span>
+              <span class="cell-tag">Sheet2!B5</span>
+            </div>
+            <div class="inline-input-row">
+              <input type="range" id="range-invest" min="0" max="10000" step="100" value="4500" />
+              <input type="number" id="input-invest" class="num-input" min="0" max="20000" step="100" value="4500" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 KPI Cards -->
+    <section class="kpi-grid" aria-label="핵심 지표">
+      <div class="kpi-card">
+        <div class="kpi-label">고향사랑 기부금액 (B10)</div>
+        <div class="kpi-val" id="kpi-donation">300,000원</div>
+        <div class="kpi-sub" id="kpi-disaster-sub">일반지역 (20만 초과 15%)</div>
+      </div>
+      <div class="kpi-card kpi-emerald">
+        <div class="kpi-label">10만 초과분 공제 합계 (F11)</div>
+        <div class="kpi-val" id="kpi-hometown-ded">55,000원</div>
+        <div class="kpi-sub" id="kpi-hometown-sub">40% 구간 40,000 + 초과 15,000</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">총급여 · 자녀 수 (B18/D18)</div>
+        <div class="kpi-val" id="kpi-salary">6,500만 원</div>
+        <div class="kpi-sub" id="kpi-child-sub">7천만 원 이하 · 자녀 1명</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">카드 총 공제 한도 (F19)</div>
+        <div class="kpi-val" id="kpi-card-total">650만 원</div>
+        <div class="kpi-sub" id="kpi-card-sub">기본 350 + 추가 300만 원</div>
+      </div>
+      <div class="kpi-card kpi-violet">
+        <div class="kpi-label">신설 투자저축 공제액 (D5)</div>
+        <div class="kpi-val" id="kpi-invest-ded">1,500만 원</div>
+        <div class="kpi-sub" id="kpi-invest-sub">투자액 4,500만 원 기준</div>
+      </div>
+      <div class="kpi-card kpi-emerald">
+        <div class="kpi-label">투자저축 실효 공제율 (E5)</div>
+        <div class="kpi-val" id="kpi-invest-rate">33.3%</div>
+        <div class="kpi-sub" id="kpi-invest-cap">최대 한도(1,800만) 대비 83.3%</div>
+      </div>
+    </section>
+
+    <!-- Row 1: 3 Charts (Donut, Scenario Bar, Gauges) -->
+    <section class="viz-grid-3">
+      <article class="card">
+        <div class="card-title-row">
+          <h2>1. 고향사랑기부금 구간별 구성</h2>
+          <span class="badge-tag">도넛 차트</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-hometown-donut"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2>2. 기부액별 일반 vs 재난지역 공제 비교</h2>
+          <span class="badge-tag">시나리오 막대</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-hometown-scenario"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2>3. 주요 한도·효율 달성 게이지</h2>
+          <span class="badge-tag badge-emerald">SVG 게이지</span>
+        </div>
+        <div class="gauges-grid" id="svg-gauges"></div>
+      </article>
+    </section>
+
+    <!-- Row 2: 2 Charts (Investment Dual-Axis Curve + Waterfall Breakdown) -->
+    <section class="viz-grid-2">
+      <article class="card">
+        <div class="card-title-row">
+          <h2>4. 투자액별 소득공제액 &amp; 실효 공제율 추이</h2>
+          <span class="badge-tag">이중축 영역·선 차트</span>
+        </div>
+        <div class="chart-box chart-box-tall">
+          <canvas id="chart-invest-curve"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2>5. 현재 투자액 구간별 누적 워터폴</h2>
+          <span class="badge-tag">누적 워터폴 차트</span>
+        </div>
+        <div class="chart-box chart-box-tall">
+          <canvas id="chart-invest-waterfall"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 3: 3 Visualizations (Card Grouped Bar, Radar, Marginal Rate) -->
+    <section class="viz-grid-3">
+      <article class="card">
+        <div class="card-title-row">
+          <h2>6. 카드 공제 한도 누적 비교</h2>
+          <span class="badge-tag">그룹 누적 막대</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-card-matrix"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2>7. 내 공제 포트폴리오 균형 지표</h2>
+          <span class="badge-tag">레이더 차트</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-radar"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2>8. 투자저축 구간별 한계 공제율</h2>
+          <span class="badge-tag">계단식 막대</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-marginal-rate"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 4: Heatmap Matrix + Parsed Excel Summary Table -->
+    <section class="viz-grid-2">
+      <article class="card">
+        <div class="card-title-row">
+          <h2>9. 카드 소득공제 한도 히트맵 매트릭스</h2>
+          <span class="badge-tag">조건 셀 하이라이트</span>
+        </div>
+        <table class="heatmap-table" id="heatmap-table"></table>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2>10. 엑셀 시트1 주요 공제 변경 사항 (파싱 결과)</h2>
+          <span class="badge-tag badge-emerald">Sheet1 A5:F7</span>
+        </div>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>주요 변경 내용</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody id="parsed-changes-tbody"></tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DEFAULT_DATA = {
+        fileName: "2026_연말정산_공제_계산기.xlsx (기본 내장)",
+        changes: [
+          {
+            item: "교육비",
+            desc: "직계비속 소득요건 폐지 / 9세 미만 또는 초2 이하 아동의 예능학원·체육시설 수강료 포함",
+            note: "교육비 공제 확대",
+          },
+          {
+            item: "고향사랑기부금",
+            desc: "10만 원 초과~20만 원 이하 구간 40%, 20만 원 초과분 15% (특정 재난지역 요건 충족 시 30%)",
+            note: "아래 계산기 참고",
+          },
+          {
+            item: "월세",
+            desc: "일정 요건의 맞벌이 부부로 적용 확대 / 3자녀 이상 가구의 주택 면적 기준 완화",
+            note: "적용 대상 확대",
+          },
+        ],
+        donation: 300000,
+        disaster: "N",
+        cardTable: {
+          under: [300, 350, 400, 300],
+          over: [250, 275, 300, 200],
+        },
+        salary: 6500,
+        children: 1,
+        invest: 4500,
+        simAmounts: [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000],
+      };
+
+      let baseline = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+      const fmtNum = (n) => Math.round(n).toLocaleString("ko-KR");
+      const fmtDec = (n) => Number(n).toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+      const fmtWon = (n) => `${fmtNum(n)}원`;
+      const fmtMan = (n) => `${fmtDec(n)}만 원`;
+
+      // Toast
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      // Excel Formula Calculators
+      function calcHometown(donation, disaster) {
+        const b10 = Math.max(0, donation);
+        const isY = String(disaster).toUpperCase() === "Y";
+        const b11 = Math.max(0, Math.min(b10, 200000) - 100000) * 0.4;
+        const d11 = Math.max(0, b10 - 200000) * (isY ? 0.3 : 0.15);
+        const f11 = b11 + d11;
+        return { b10, b11, d11, f11, isY };
+      }
+
+      function calcCard(salary, children, cardTable) {
+        const isUnder = salary <= 7000;
+        const row = isUnder ? cardTable.under : cardTable.over;
+        const idx = children <= 0 ? 0 : children === 1 ? 1 : 2;
+        const b19 = row[idx];
+        const d19 = row[3];
+        const f19 = b19 + d19;
+        return { b19, d19, f19, isUnder, idx };
+      }
+
+      function calcInvest(invest) {
+        const x = Math.max(0, invest);
+        const t1 = Math.min(x, 3000) * 0.4;
+        const t2 = Math.max(0, Math.min(x, 5000) - 3000) * 0.2;
+        const t3 = Math.max(0, Math.min(x, 7000) - 5000) * 0.1;
+        const d5 = t1 + t2 + t3;
+        const e5 = x > 0 ? d5 / x : 0;
+        return { x, t1, t2, t3, d5, e5 };
+      }
+
+      // Chart instances
+      Chart.defaults.color = "#cbd5e1";
+      Chart.defaults.borderColor = "rgba(148, 163, 184, 0.14)";
+      Chart.defaults.font.family = '"Noto Sans KR", "Malgun Gothic", sans-serif';
+
+      const charts = {};
+
+      function destroyChart(key) {
+        if (charts[key]) {
+          charts[key].destroy();
+          charts[key] = null;
+        }
+      }
+
+      function renderAllCharts() {
+        const ht = calcHometown(state.donation, state.disaster);
+        const cd = calcCard(state.salary, state.children, state.cardTable);
+        const inv = calcInvest(state.invest);
+
+        // 1. Hometown Donut
+        destroyChart("donut");
+        const nonDeductBase = Math.min(ht.b10, 100000);
+        charts.donut = new Chart(document.getElementById("chart-hometown-donut"), {
+          type: "doughnut",
+          data: {
+            labels: ["10만~20만 공제 (40%)", `20만 초과 공제 (${ht.isY ? "30%" : "15%"})`, "10만 이하 기본구간"],
+            datasets: [
+              {
+                data: [ht.b11, ht.d11, nonDeductBase],
+                backgroundColor: ["#3b82f6", "#10b981", "#334155"],
+                borderColor: "#111827",
+                borderWidth: 3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "62%",
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.label}: ${fmtWon(ctx.raw)}`,
+                },
+              },
+            },
+          },
+        });
+
+        // 2. Hometown Scenario Bar (Normal vs Disaster)
+        destroyChart("scenario");
+        const scenAmts = [150000, 200000, 300000, 500000, 1000000];
+        charts.scenario = new Chart(document.getElementById("chart-hometown-scenario"), {
+          type: "bar",
+          data: {
+            labels: scenAmts.map((a) => `${a / 10000}만`),
+            datasets: [
+              {
+                label: "일반지역 (15%)",
+                data: scenAmts.map((a) => calcHometown(a, "N").f11),
+                backgroundColor: "rgba(59, 130, 246, 0.8)",
+                borderRadius: 6,
+              },
+              {
+                label: "특정 재난지역 (30%)",
+                data: scenAmts.map((a) => calcHometown(a, "Y").f11),
+                backgroundColor: "rgba(16, 185, 129, 0.85)",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtWon(ctx.raw)}` },
+              },
+            },
+            scales: {
+              y: {
+                ticks: { callback: (v) => `${(v / 10000).toFixed(0)}만` },
+              },
+            },
+          },
+        });
+
+        // 3. Custom SVG Gauges
+        const maxCardPossible = Math.max(...state.cardTable.under.slice(0, 3)) + state.cardTable.under[3];
+        const cardPct = Math.min(100, (cd.f19 / maxCardPossible) * 100);
+        const investLimitPct = Math.min(100, (inv.d5 / 1800) * 100);
+        const investEffPct = Math.min(100, (inv.e5 / 0.4) * 100);
+
+        const makeGauge = (title, pct, labelText, color) => {
+          const r = 46;
+          const circ = Math.PI * r;
+          const offset = circ * (1 - pct / 100);
+          return `
+            <div class="gauge-item">
+              <svg viewBox="0 0 120 75">
+                <path d="M 14 64 A 46 46 0 0 1 106 64" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" />
+                <path d="M 14 64 A 46 46 0 0 1 106 64" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+                <text x="60" y="56" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">${labelText}</text>
+              </svg>
+              <div class="gauge-title">${title}</div>
+              <div class="gauge-desc">달성률 ${pct.toFixed(1)}%</div>
+            </div>
+          `;
+        };
+        document.getElementById("svg-gauges").innerHTML = [
+          makeGauge("투자공제 한도", investLimitPct, `${fmtNum(inv.d5)}만`, "#8b5cf6"),
+          makeGauge("카드 한도 수준", cardPct, `${fmtNum(cd.f19)}만`, "#f59e0b"),
+          makeGauge("투자 실효공제율", investEffPct, `${(inv.e5 * 100).toFixed(1)}%`, "#10b981"),
+        ].join("");
+
+        // 4. Investment Curve (Dual Axis)
+        destroyChart("investCurve");
+        const xLabels = state.simAmounts.slice();
+        if (!xLabels.includes(state.invest)) {
+          xLabels.push(state.invest);
+          xLabels.sort((a, b) => a - b);
+        }
+        const dedSeries = xLabels.map((a) => calcInvest(a).d5);
+        const rateSeries = xLabels.map((a) => Number((calcInvest(a).e5 * 100).toFixed(1)));
+        const pointRadii = xLabels.map((a) => (a === state.invest ? 7 : 3));
+        const pointColors = xLabels.map((a) => (a === state.invest ? "#f59e0b" : "#3b82f6"));
+
+        charts.investCurve = new Chart(document.getElementById("chart-invest-curve"), {
+          type: "line",
+          data: {
+            labels: xLabels.map((a) => `${fmtNum(a)}만`),
+            datasets: [
+              {
+                label: "소득공제액 (만 원)",
+                data: dedSeries,
+                yAxisID: "y",
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.18)",
+                fill: true,
+                tension: 0.25,
+                pointRadius: pointRadii,
+                pointBackgroundColor: pointColors,
+                borderWidth: 3,
+              },
+              {
+                label: "실효 공제율 (%)",
+                data: rateSeries,
+                yAxisID: "y1",
+                borderColor: "#10b981",
+                borderDash: [5, 4],
+                tension: 0.25,
+                pointRadius: 3,
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            },
+            scales: {
+              y: {
+                position: "left",
+                title: { display: true, text: "공제액 (만 원)", font: { size: 11 } },
+              },
+              y1: {
+                position: "right",
+                grid: { drawOnChartArea: false },
+                min: 0,
+                max: 50,
+                title: { display: true, text: "공제율 (%)", font: { size: 11 } },
+              },
+            },
+          },
+        });
+
+        // 5. Investment Waterfall (Floating Bars)
+        destroyChart("waterfall");
+        const w1 = inv.t1;
+        const w2Start = w1;
+        const w2End = w1 + inv.t2;
+        const w3Start = w2End;
+        const w3End = w2End + inv.t3;
+        charts.waterfall = new Chart(document.getElementById("chart-invest-waterfall"), {
+          type: "bar",
+          data: {
+            labels: ["3,000 이하 (40%)", "3,000~5,000 (20%)", "5,000~7,000 (10%)", "총 소득공제액"],
+            datasets: [
+              {
+                label: "구간 기여 공제액",
+                data: [
+                  [0, w1],
+                  [w2Start, w2End],
+                  [w3Start, w3End],
+                  [0, inv.d5],
+                ],
+                backgroundColor: ["#3b82f6", "#06b6d4", "#8b5cf6", "#10b981"],
+                borderRadius: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const [a, b] = ctx.raw;
+                    return `${fmtMan(b - a)} (누적 ${fmtMan(b)})`;
+                  },
+                },
+              },
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 2000,
+                ticks: { callback: (v) => `${v}만` },
+              },
+            },
+          },
+        });
+
+        // 6. Card Limit Matrix Stacked Bar
+        destroyChart("cardMatrix");
+        charts.cardMatrix = new Chart(document.getElementById("chart-card-matrix"), {
+          type: "bar",
+          data: {
+            labels: ["이하·0명", "이하·1명", "이하·2명+", "초과·0명", "초과·1명", "초과·2명+"],
+            datasets: [
+              {
+                label: "기본 한도",
+                data: [
+                  state.cardTable.under[0],
+                  state.cardTable.under[1],
+                  state.cardTable.under[2],
+                  state.cardTable.over[0],
+                  state.cardTable.over[1],
+                  state.cardTable.over[2],
+                ],
+                backgroundColor: "#3b82f6",
+                borderRadius: 4,
+              },
+              {
+                label: "추가 한도",
+                data: [
+                  state.cardTable.under[3],
+                  state.cardTable.under[3],
+                  state.cardTable.under[3],
+                  state.cardTable.over[3],
+                  state.cardTable.over[3],
+                  state.cardTable.over[3],
+                ],
+                backgroundColor: "#10b981",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            },
+            scales: {
+              x: { stacked: true, ticks: { font: { size: 10 } } },
+              y: { stacked: true },
+            },
+          },
+        });
+
+        // 7. Radar Chart (Portfolio Balance)
+        destroyChart("radar");
+        const hometownEff = ht.b10 > 0 ? Math.min(100, (ht.f11 / (ht.b10 * 0.4)) * 100) : 0;
+        const cardBaseRatio = (cd.b19 / Math.max(...state.cardTable.under.slice(0, 3))) * 100;
+        const cardExtraRatio = (cd.d19 / Math.max(state.cardTable.under[3], state.cardTable.over[3])) * 100;
+        charts.radar = new Chart(document.getElementById("chart-radar"), {
+          type: "radar",
+          data: {
+            labels: ["투자한도 달성", "투자 공제율", "카드 기본한도", "카드 추가한도", "기부 공제효율"],
+            datasets: [
+              {
+                label: "현재 조건 (%)",
+                data: [
+                  Number(investLimitPct.toFixed(1)),
+                  Number(investEffPct.toFixed(1)),
+                  Number(cardBaseRatio.toFixed(1)),
+                  Number(cardExtraRatio.toFixed(1)),
+                  Number(hometownEff.toFixed(1)),
+                ],
+                backgroundColor: "rgba(139, 92, 246, 0.25)",
+                borderColor: "#8b5cf6",
+                pointBackgroundColor: "#a78bfa",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { display: false },
+                grid: { color: "rgba(148, 163, 184, 0.18)" },
+                pointLabels: { font: { size: 10 }, color: "#cbd5e1" },
+              },
+            },
+          },
+        });
+
+        // 8. Marginal Rate Horizontal Bar
+        destroyChart("marginal");
+        charts.marginal = new Chart(document.getElementById("chart-marginal-rate"), {
+          type: "bar",
+          data: {
+            labels: ["3,000 이하", "3,000~5,000", "5,000~7,000", "7,000 초과"],
+            datasets: [
+              {
+                label: "구간 한계 공제율 (%)",
+                data: [40, 20, 10, 0],
+                backgroundColor: ["#3b82f6", "#06b6d4", "#f59e0b", "#475569"],
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { min: 0, max: 45, ticks: { callback: (v) => `${v}%` } },
+            },
+          },
+        });
+      }
+
+      function renderHeatmapAndTables() {
+        const cd = calcCard(state.salary, state.children, state.cardTable);
+        const rows = [
+          { label: "7천만 원 이하", vals: state.cardTable.under, isActiveRow: cd.isUnder },
+          { label: "7천만 원 초과", vals: state.cardTable.over, isActiveRow: !cd.isUnder },
+        ];
+        const allVals = [...state.cardTable.under, ...state.cardTable.over];
+        const minV = Math.min(...allVals);
+        const maxV = Math.max(...allVals);
+
+        const heatColor = (val) => {
+          const ratio = maxV > minV ? (val - minV) / (maxV - minV) : 0.5;
+          const alpha = 0.2 + ratio * 0.6;
+          return `rgba(59, 130, 246, ${alpha.toFixed(2)})`;
+        };
+
+        document.getElementById("heatmap-table").innerHTML = `
+          <thead>
+            <tr>
+              <th>총급여 구간</th>
+              <th>자녀 없음</th>
+              <th>1명</th>
+              <th>2명 이상</th>
+              <th>추가 한도</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                (r) => `
+              <tr>
+                <th>${r.label}</th>
+                ${r.vals
+                  .map((v, i) => {
+                    const isActive = r.isActiveRow && (i === cd.idx || i === 3);
+                    const totalTag = i < 3 ? `합계 ${v + r.vals[3]}만` : "전통시장 등";
+                    return `
+                      <td class="${isActive ? "heat-active" : ""}" style="background:${heatColor(v)};">
+                        ${v}만 원
+                        <span class="heat-label">${totalTag}</span>
+                      </td>
+                    `;
+                  })
+                  .join("")}
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        `;
+
+        document.getElementById("parsed-changes-tbody").innerHTML = state.changes
+          .map(
+            (c) => `
+          <tr>
+            <td><span class="pill-item">${c.item}</span></td>
+            <td>${c.desc}</td>
+            <td>${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      function renderKPIs() {
+        const ht = calcHometown(state.donation, state.disaster);
+        const cd = calcCard(state.salary, state.children, state.cardTable);
+        const inv = calcInvest(state.invest);
+
+        document.getElementById("kpi-donation").textContent = fmtWon(ht.b10);
+        document.getElementById("kpi-disaster-sub").textContent = ht.isY
+          ? "특정 재난지역 (20만 초과 30%)"
+          : "일반지역 (20만 초과 15%)";
+
+        document.getElementById("kpi-hometown-ded").textContent = fmtWon(ht.f11);
+        document.getElementById("kpi-hometown-sub").textContent =
+          `40% 구간 ${fmtNum(ht.b11)} + 초과 ${fmtNum(ht.d11)}`;
+
+        document.getElementById("kpi-salary").textContent = fmtMan(state.salary);
+        const childLabel = cd.idx === 0 ? "자녀 없음" : cd.idx === 1 ? "자녀 1명" : "자녀 2명+";
+        document.getElementById("kpi-child-sub").textContent =
+          `${cd.isUnder ? "7천만 원 이하" : "7천만 원 초과"} · ${childLabel}`;
+
+        document.getElementById("kpi-card-total").textContent = fmtMan(cd.f19);
+        document.getElementById("kpi-card-sub").textContent = `기본 ${cd.b19} + 추가 ${cd.d19}만 원`;
+
+        document.getElementById("kpi-invest-ded").textContent = fmtMan(inv.d5);
+        document.getElementById("kpi-invest-sub").textContent = `투자액 ${fmtMan(inv.x)} 기준`;
+
+        document.getElementById("kpi-invest-rate").textContent = `${(inv.e5 * 100).toFixed(1)}%`;
+        document.getElementById("kpi-invest-cap").textContent =
+          `최대 한도(1,800만) 대비 ${((inv.d5 / 1800) * 100).toFixed(1)}%`;
+      }
+
+      function syncInputs() {
+        document.getElementById("input-donation").value = state.donation;
+        document.getElementById("range-donation").value = Math.min(state.donation, 2000000);
+        document.getElementById("input-salary").value = state.salary;
+        document.getElementById("range-salary").value = Math.min(Math.max(state.salary, 2000), 15000);
+        document.getElementById("input-children").value = state.children;
+        document.getElementById("input-invest").value = state.invest;
+        document.getElementById("range-invest").value = Math.min(state.invest, 10000);
+
+        document.querySelectorAll("[data-disaster]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.disaster === state.disaster);
+        });
+        const childKey = state.children <= 0 ? 0 : state.children === 1 ? 1 : 2;
+        document.querySelectorAll("[data-children]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.children) === childKey);
+        });
+      }
+
+      function renderAll() {
+        syncInputs();
+        renderKPIs();
+        renderHeatmapAndTables();
+        renderAllCharts();
+      }
+
+      // Excel Parser (SheetJS)
+      function parseWorkbook(arrayBuffer, fileName) {
+        const wb = XLSX.read(arrayBuffer, { type: "array" });
+        const s1Name = wb.SheetNames.find((n) => n.includes("변경")) || wb.SheetNames[0];
+        const s2Name = wb.SheetNames.find((n) => n.includes("투자")) || wb.SheetNames[1];
+        const s1 = wb.Sheets[s1Name];
+        const s2 = s2Name ? wb.Sheets[s2Name] : null;
+
+        const val = (sheet, addr, fallback) => {
+          const cell = sheet && sheet[addr];
+          return cell && cell.v !== undefined && cell.v !== null ? cell.v : fallback;
+        };
+        const num = (sheet, addr, fallback) => {
+          const v = Number(val(sheet, addr, fallback));
+          return Number.isFinite(v) ? v : fallback;
+        };
+
+        const parsedChanges = [5, 6, 7]
+          .map((r) => ({
+            item: String(val(s1, `A${r}`, "")).trim(),
+            desc: String(val(s1, `B${r}`, "")).trim(),
+            note: String(val(s1, `F${r}`, "")).trim(),
+          }))
+          .filter((x) => x.item);
+
+        const simAmounts = [];
+        if (s2) {
+          for (let r = 16; r <= 30; r++) {
+            const v = val(s2, `A${r}`, null);
+            if (typeof v === "number" && Number.isFinite(v)) simAmounts.push(v);
+          }
+        }
+
+        const parsed = {
+          fileName,
+          changes: parsedChanges.length ? parsedChanges : DEFAULT_DATA.changes,
+          donation: num(s1, "B10", DEFAULT_DATA.donation),
+          disaster: String(val(s1, "D10", DEFAULT_DATA.disaster)).toUpperCase() === "Y" ? "Y" : "N",
+          cardTable: {
+            under: [
+              num(s1, "B15", 300),
+              num(s1, "C15", 350),
+              num(s1, "D15", 400),
+              num(s1, "E15", 300),
+            ],
+            over: [
+              num(s1, "B16", 250),
+              num(s1, "C16", 275),
+              num(s1, "D16", 300),
+              num(s1, "E16", 200),
+            ],
+          },
+          salary: num(s1, "B18", DEFAULT_DATA.salary),
+          children: num(s1, "D18", DEFAULT_DATA.children),
+          invest: s2 ? num(s2, "B5", DEFAULT_DATA.invest) : DEFAULT_DATA.invest,
+          simAmounts: simAmounts.length ? simAmounts : DEFAULT_DATA.simAmounts,
+        };
+
+        baseline = JSON.parse(JSON.stringify(parsed));
+        state = JSON.parse(JSON.stringify(parsed));
+        document.getElementById("file-status-text").textContent = `${fileName} (${wb.SheetNames.length}개 시트 파싱 완료)`;
+        renderAll();
+      }
+
+      // Drag & Drop + File Input
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("xlsx-file-input");
+
+      function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            parseWorkbook(e.target.result, file.name);
+            showToast(`'${file.name}' 엑셀 데이터를 대시보드에 반영했습니다.`);
+          } catch (err) {
+            showToast("엑셀 파일을 파싱하는 중 오류가 발생했습니다.");
+            console.error(err);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        handleFile(e.dataTransfer.files[0]);
+      });
+
+      // Live Input Events
+      document.getElementById("input-donation").addEventListener("input", (e) => {
+        state.donation = Math.max(0, Number(e.target.value) || 0);
+        renderAll();
+      });
+      document.getElementById("range-donation").addEventListener("input", (e) => {
+        state.donation = Number(e.target.value);
+        renderAll();
+      });
+      document.querySelectorAll("[data-disaster]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.disaster = btn.dataset.disaster;
+          renderAll();
+        });
+      });
+
+      document.getElementById("input-salary").addEventListener("input", (e) => {
+        state.salary = Math.max(0, Number(e.target.value) || 0);
+        renderAll();
+      });
+      document.getElementById("range-salary").addEventListener("input", (e) => {
+        state.salary = Number(e.target.value);
+        renderAll();
+      });
+      document.querySelectorAll("[data-children]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.children = Number(btn.dataset.children);
+          renderAll();
+        });
+      });
+      document.getElementById("input-children").addEventListener("input", (e) => {
+        state.children = Math.max(0, Math.floor(Number(e.target.value) || 0));
+        renderAll();
+      });
+
+      document.getElementById("input-invest").addEventListener("input", (e) => {
+        state.invest = Math.max(0, Number(e.target.value) || 0);
+        renderAll();
+      });
+      document.getElementById("range-invest").addEventListener("input", (e) => {
+        state.invest = Number(e.target.value);
+        renderAll();
+      });
+
+      document.getElementById("btn-reset-excel").addEventListener("click", () => {
+        state = JSON.parse(JSON.stringify(baseline));
+        renderAll();
+        showToast("업로드된 엑셀 원본 값으로 복원되었습니다.");
+      });
+
+      // Try auto-loading local sample xlsx when served over HTTP, fallback to built-in defaults
+      renderAll();
+      if (location.protocol.startsWith("http")) {
+        fetch("2026_연말정산_공제_계산기.xlsx")
+          .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject()))
+          .then((buf) => parseWorkbook(buf, "2026_연말정산_공제_계산기.xlsx"))
+          .catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
